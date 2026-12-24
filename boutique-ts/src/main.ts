@@ -10,6 +10,7 @@ import {
   nombreArticles,
   totalPanier,
    quantiteDans,
+   changerQuantite,
 } from "./panier";
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -36,24 +37,59 @@ const champRecherche = trouver<HTMLInputElement>("#recherche");
 
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 let panier: LignePanier[] = [];
+
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const li = document.createElement("li");
 
-  li.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)}`;
+  const boutonMoins = document.createElement("button");
+  boutonMoins.type = "button";
+  boutonMoins.textContent = "-";
 
-  const bouton = document.createElement("button");
-  bouton.type = "button";
-  bouton.textContent = "Retirer";
-
-  bouton.addEventListener("click", () => {
-    panier = retirerDuPanier(panier, ligne.produit.id);
+  boutonMoins.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id, -1);
     afficherPanier();
+    afficherCatalogue();
   });
 
-  li.append(bouton);
+  const quantite = document.createElement("span");
+  quantite.textContent = ` ${ligne.quantite} `;
+
+  const boutonPlus = document.createElement("button");
+  boutonPlus.type = "button";
+  boutonPlus.textContent = "+";
+  boutonPlus.disabled =
+    quantiteDans(panier, ligne.produit.id) >= ligne.produit.stock;
+
+  boutonPlus.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id, 1);
+    afficherPanier();
+    afficherCatalogue();
+  });
+
+  const nom = document.createElement("span");
+  nom.textContent = ` ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)} `;
+
+  const boutonRetirer = document.createElement("button");
+  boutonRetirer.type = "button";
+  boutonRetirer.textContent = "Retirer";
+
+  boutonRetirer.addEventListener("click", () => {
+    panier = retirerDuPanier(panier, ligne.produit.id);
+    afficherPanier();
+    afficherCatalogue();
+  });
+
+  li.append(
+    boutonMoins,
+    quantite,
+    boutonPlus,
+    nom,
+    boutonRetirer
+  );
 
   return li;
 }
+
 function afficherPanier(): void {
   const lignes = panier.map(creerLignePanier);
 
