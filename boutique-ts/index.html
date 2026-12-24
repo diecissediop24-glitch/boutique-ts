@@ -30,11 +30,21 @@
       <div id="catalogue" class="grille"></div>
     </section>
 
-    <aside class="panier">
-      <h2>Mon panier</h2>
-      <ul id="lignes-panier"></ul>
-      <p class="total">Total : <strong id="total">0 F CFA</strong></p>
-    </aside>
+    
+<aside class="panier">
+  <h2>Mon panier</h2>
+
+  <p id="panier-vide">Votre panier est vide.</p>
+
+  <ul id="lignes-panier"></ul>
+
+  <button id="vider-panier" type="button" disabled>
+    Vider le panier
+  </button>
+
+  <p class="total">Total : <strong id="total">0 F CFA</strong></p>
+</aside>
+
   </main>
 </div>
     <script type="module" src="/src/main.ts"></script>
