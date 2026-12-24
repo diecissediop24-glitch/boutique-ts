@@ -17,3 +17,9 @@ export type LignePanier = {
   produit: Produit;
   quantite: number;
 };
+export type Resume = {
+  sousTotal: number;
+  remise: number;
+  livraison: number;
+  total: number;
+};

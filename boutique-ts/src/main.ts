@@ -9,8 +9,10 @@ import {
   retirerDuPanier,
   nombreArticles,
   totalPanier,
-   quantiteDans,
-   changerQuantite,
+  quantiteDans,
+  changerQuantite,
+  codeValide,
+  resumeCommande,
 } from "./panier";
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -28,6 +30,12 @@ const zoneCatalogue = trouver<HTMLDivElement>("#catalogue");
 const listePanier = trouver<HTMLUListElement>("#lignes-panier");
 
 const zoneTotal = trouver<HTMLElement>("#total");
+const zoneSousTotal = trouver<HTMLElement>("#sous-total");
+const zoneRemise = trouver<HTMLElement>("#remise");
+const zoneLivraison = trouver<HTMLElement>("#livraison");
+const formulairePromo = trouver<HTMLFormElement>("#form-promo");
+const champCodePromo = trouver<HTMLInputElement>("#code-promo");
+const messagePromo = trouver<HTMLParagraphElement>("#message-promo");
 
 const compteur = trouver<HTMLSpanElement>("#compteur");
 const messagePanierVide = trouver<HTMLParagraphElement>("#panier-vide");
@@ -96,8 +104,17 @@ function afficherPanier(): void {
   const lignes = panier.map(creerLignePanier);
 
   listePanier.replaceChildren(...lignes);
+const resume = resumeCommande(panier, champCodePromo.value);
 
-  zoneTotal.textContent = formatPrix(totalPanier(panier));
+zoneSousTotal.textContent = formatPrix(resume.sousTotal);
+zoneRemise.textContent = formatPrix(resume.remise);
+
+zoneLivraison.textContent =
+  resume.livraison === 0
+    ? "Offerte"
+    : formatPrix(resume.livraison);
+
+zoneTotal.textContent = formatPrix(resume.total);
 
   compteur.textContent = String(nombreArticles(panier));
   messagePanierVide.hidden = panier.length > 0;
@@ -129,35 +146,40 @@ function creerCarte(produit: Produit): HTMLElement {
   const prix = document.createElement("p");
   prix.className = "prix";
   prix.textContent = formatPrix(produit.prix);
-  const stock = document.createElement("p");
-const reste = produit.stock - quantiteDans(panier, produit.id);
 
-if (produit.stock === 0) {
-  stock.textContent = "Rupture de stock";
-} else if (reste === 0) {
-  stock.textContent = "Tout le stock est dans votre panier";
-} else if (reste <= 3) {
-  stock.textContent = `Plus que ${reste} disponible(s)`;
-} else {
-  stock.textContent = `En stock : ${reste}`;
-}
+  const stock = document.createElement("p");
+  const reste = produit.stock - quantiteDans(panier, produit.id);
+
+  if (produit.stock === 0) {
+    stock.textContent = "Rupture de stock";
+  } else if (reste === 0) {
+    stock.textContent = "Tout le stock est dans votre panier";
+  } else if (reste <= 3) {
+    stock.textContent = `Plus que ${reste} disponible(s)`;
+  } else {
+    stock.textContent = `En stock : ${reste}`;
+  }
 
   const bouton = document.createElement("button");
   bouton.type = "button";
 
   if (produit.stock === 0) {
-  bouton.textContent = "Épuisé";
-  bouton.disabled = true;
-} else if (reste === 0) {
-  bouton.textContent = "Stock atteint";
-  bouton.disabled = true;
-} else {
-  bouton.textContent = "Ajouter au panier";
-}panier = ajouterAuPanier(panier, produit);
-afficherPanier();
-afficherCatalogue();
+    bouton.textContent = "Épuisé";
+    bouton.disabled = true;
+  } else if (reste === 0) {
+    bouton.textContent = "Stock atteint";
+    bouton.disabled = true;
+  } else {
+    bouton.textContent = "Ajouter au panier";
+  }
 
-  article.append(titre, prix, bouton);
+  bouton.addEventListener("click", () => {
+    panier = ajouterAuPanier(panier, produit);
+    afficherPanier();
+    afficherCatalogue();
+  });
+
+  article.append(titre, prix, stock, bouton);
 
   return article;
 }
@@ -195,6 +217,18 @@ boutonViderPanier.addEventListener("click", () => {
     panier = [];
     afficherPanier();
   }
+});
+formulairePromo.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  if (codeValide(champCodePromo.value)) {
+    messagePromo.textContent =
+      "Code TERANGA10 appliqué : 10% de remise.";
+  } else {
+    messagePromo.textContent = "Code inconnu.";
+  }
+
+  afficherPanier();
 });
 
 
