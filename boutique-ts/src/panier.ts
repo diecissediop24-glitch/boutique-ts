@@ -3,6 +3,12 @@ export function ajouterAuPanier(
   panier: LignePanier[],
   produit: Produit
 ): LignePanier[] {
+
+   const quantiteActuelle = quantiteDans(panier, produit.id);
+
+if (quantiteActuelle >= produit.stock) {
+  return panier;
+}
   const existe = panier.some(
     (ligne) => ligne.produit.id === produit.id
   );
@@ -16,6 +22,16 @@ export function ajouterAuPanier(
       ? { ...ligne, quantite: ligne.quantite + 1 }
       : ligne
   );
+}
+export function quantiteDans(
+  panier: LignePanier[],
+  idProduit: number
+): number {
+  const ligne = panier.find(
+    (ligne) => ligne.produit.id === idProduit
+  );
+
+  return ligne ? ligne.quantite : 0;
 }
 
 export function retirerDuPanier(

@@ -9,6 +9,7 @@ import {
   retirerDuPanier,
   nombreArticles,
   totalPanier,
+   quantiteDans,
 } from "./panier";
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -88,20 +89,33 @@ function creerCarte(produit: Produit): HTMLElement {
   const prix = document.createElement("p");
   prix.className = "prix";
   prix.textContent = formatPrix(produit.prix);
+  const stock = document.createElement("p");
+const reste = produit.stock - quantiteDans(panier, produit.id);
+
+if (produit.stock === 0) {
+  stock.textContent = "Rupture de stock";
+} else if (reste === 0) {
+  stock.textContent = "Tout le stock est dans votre panier";
+} else if (reste <= 3) {
+  stock.textContent = `Plus que ${reste} disponible(s)`;
+} else {
+  stock.textContent = `En stock : ${reste}`;
+}
 
   const bouton = document.createElement("button");
   bouton.type = "button";
 
   if (produit.stock === 0) {
-    bouton.textContent = "Épuisé";
-    bouton.disabled = true;
-  } else {
-    bouton.textContent = "Ajouter au panier";
-  }
-  bouton.addEventListener("click", () => {
-  panier = ajouterAuPanier(panier, produit);
-  afficherPanier();
-});
+  bouton.textContent = "Épuisé";
+  bouton.disabled = true;
+} else if (reste === 0) {
+  bouton.textContent = "Stock atteint";
+  bouton.disabled = true;
+} else {
+  bouton.textContent = "Ajouter au panier";
+}panier = ajouterAuPanier(panier, produit);
+afficherPanier();
+afficherCatalogue();
 
   article.append(titre, prix, bouton);
 
