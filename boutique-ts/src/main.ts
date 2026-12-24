@@ -45,7 +45,9 @@ const champRecherche = trouver<HTMLInputElement>("#recherche");
 
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 const filtreTri = trouver<HTMLSelectElement>("#tri");
-let panier: LignePanier[] = [];
+let panier: LignePanier[] = JSON.parse(
+  localStorage.getItem("panier") || "[]"
+);
 let tri: Tri = "aucun";
 
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
@@ -101,6 +103,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 }
 
 function afficherPanier(): void {
+  localStorage.setItem("panier", JSON.stringify(panier));
   const lignes = panier.map(creerLignePanier);
 
   listePanier.replaceChildren(...lignes);
