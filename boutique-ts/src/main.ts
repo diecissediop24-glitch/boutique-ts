@@ -125,14 +125,4 @@ afficherPanier();
 
 
 
-const panierTest = ajouterAuPanier([], catalogue[0]);
-const panierTest2 = ajouterAuPanier(panierTest, catalogue[0]);
 
-console.log("Panier :", panierTest2);
-console.log("Nombre d'articles :", nombreArticles(panierTest2));
-console.log("Total :", totalPanier(panierTest2));
-
-console.log(
-  "Après retrait :",
-  retirerDuPanier(panierTest2, catalogue[0].id)
-);
